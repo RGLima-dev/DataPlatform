@@ -38,45 +38,42 @@ def get_cities_cordinates(city_name:list[str]):
     return cities
 
 
-def get_weather(city_data:list[dict]):
+def get_weather(city_data:dict):
     s3 = boto3.client("s3")
     bucket_name = os.environ["S3_BUCKET_NAME"]
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    for citie_data in city_data:
-        params = {
-        "latitude": citie_data["latitude"],
-        "longitude": citie_data["longitude"],
-        "hourly": [
-            "temperature_2m",
-            "relative_humidity_2m",
-            "precipitation",
-            "wind_speed_10m",
-        ],
-        "timezone": "America/Sao_Paulo",
-}   
-        query_string = urllib.parse.urlencode(params,doseq=True)
-        url = f"{FORECAST_URL}?{query_string}"
+    params = {
+    "latitude": city_data["latitude"],
+    "longitude": city_data["longitude"],
+    "hourly": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m",
+    ],
+    "timezone": "America/Sao_Paulo",
+    }   
 
-        with urllib.request.urlopen(url) as response:
-            data = json.loads(response.read().decode("utf-8"))
-            data["city"] = citie_data['city']
+    query_string = urllib.parse.urlencode(params,doseq=True)
+    url = f"{FORECAST_URL}?{query_string}"
 
-        output_dir = Path(f"/opt/spark/data/raw/weather/{citie_data['city']}")
-        output_dir.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(url) as response:
+        data = json.loads(response.read().decode("utf-8"))
+        data["city"] = city_data['city']
+    
+    s3_key = (
+        f"raw/weather/"
+        f"{city_data['city']}/"
+        f"{city_data['city']}_{timestamp}.json"
+    )
+    s3.put_object(
+        Bucket=bucket_name,
+        Key=s3_key,
+        Body=json.dumps(data,ensure_ascii=False,indent=4),
+        ContentType="application/json",
+    )
 
-        s3_key = (
-            f"raw/weather/"
-            f"{citie_data['city']}/"
-            f"{citie_data['city']}_{timestamp}.json"
-        )
-
-        s3.put_object(
-            Bucket=bucket_name,
-            Key=s3_key,
-            Body=json.dumps(data,ensure_ascii=False,indent=4),
-            ContentType="application/json",
-        )
-
-        print(f"Written to s3://{bucket_name}/{s3_key}")
+    print(f"Written to s3://{bucket_name}/{s3_key}")
+    return f"s3://{bucket_name}/{s3_key}"
