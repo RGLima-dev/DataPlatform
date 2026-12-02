@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 data/*
 airflow/logs/
 __pycache__/
@@ -8,8 +10,8 @@ __pycache__/
 # dbt generated files
 dbt/logs/
 dbt/target/
-#dbt logs
 dbt/.user.yml
+dbt/dbt_packages/
 
 # Python virtual env
 .venv-dbt/
