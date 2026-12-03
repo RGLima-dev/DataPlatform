@@ -1,8 +1,6 @@
 import json
 import urllib.parse
 import urllib.request
-from datetime import datetime
-from pathlib import Path
 import boto3
 import os
 
@@ -38,11 +36,10 @@ def get_cities_cordinates(city_name:list[str]):
     return cities
 
 
-def get_weather(city_data:dict):
+def get_weather(city_data:dict,safe_run_id:str):
     s3 = boto3.client("s3")
     bucket_name = os.environ["S3_BUCKET_NAME"]
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_run_id_airflow = safe_run_id.replace(":", "-")
 
     params = {
     "latitude": city_data["latitude"],
@@ -54,7 +51,7 @@ def get_weather(city_data:dict):
         "wind_speed_10m",
     ],
     "timezone": "America/Sao_Paulo",
-    }   
+    }
 
     query_string = urllib.parse.urlencode(params,doseq=True)
     url = f"{FORECAST_URL}?{query_string}"
@@ -66,7 +63,7 @@ def get_weather(city_data:dict):
     s3_key = (
         f"raw/weather/"
         f"{city_data['city']}/"
-        f"{city_data['city']}_{timestamp}.json"
+        f"{city_data['city']}_{safe_run_id_airflow}.json"
     )
     s3.put_object(
         Bucket=bucket_name,

@@ -1,6 +1,6 @@
 import pendulum
 
-from airflow.sdk import DAG, task
+from airflow.sdk import DAG, task, get_current_context
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
@@ -26,12 +26,14 @@ with DAG(
 
     @task(pool="weather_api_pool",
           retries=3,
-          retry_delay_=timedelta(seconds=30),
+          retry_delay=timedelta(seconds=30),
           retry_exponential_backoff=True,
           max_retry_delay=timedelta(minutes=5)
           )
     def extract_weather(city_data: dict):
-        return get_weather(city_data)
+        context = get_current_context()
+        run_id = context["ti"].run_id
+        return get_weather(city_data,run_id)
 
     coordinates = get_coordinates()
     extract = extract_weather.expand(city_data=coordinates)
