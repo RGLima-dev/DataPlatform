@@ -1,7 +1,7 @@
 {{ config(materialized='ephemeral') }}
 
 SELECT 
-    city AS CITY,
+    city AS CITY, 
     latitude AS LATITUDE,
     longitude AS LONGITUDE,
     date(weather_timestamp) AS WEATHER_DATE,
