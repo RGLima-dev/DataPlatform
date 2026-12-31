@@ -49,6 +49,13 @@ pipeline {
             }
             steps {
                 echo 'Running development branch validations'
+
+                sh 'git rev-parse HEAD > validated-commit.txt'
+                
+                archiveArtifacts(
+                    artifacts: 'validated-commit.txt',
+                    fingerprint: true
+                )
             }
         }
 
