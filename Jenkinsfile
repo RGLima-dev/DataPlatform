@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        copyArtifactPermission('weather-release/promote-to-main')
+    }
+
     stages {
         stage('Inspect') {
             steps {
@@ -51,7 +55,7 @@ pipeline {
                 echo 'Running development branch validations'
 
                 sh 'git rev-parse HEAD > validated-commit.txt'
-                
+
                 archiveArtifacts(
                     artifacts: 'validated-commit.txt',
                     fingerprint: true
