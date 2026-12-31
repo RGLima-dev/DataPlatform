@@ -4,7 +4,7 @@ from airflow.sdk import DAG, task, get_current_context
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
-from extract_layer.common_extraction_functions import (get_cities_cordinates,get_weather)
+from commons.extract_layer.common_extraction_functions import (get_cities_cordinates,get_weather)
 import os
 from commons.cities import city_name
 from datetime import timedelta
@@ -40,8 +40,8 @@ with DAG(
 
     bronze = SparkSubmitOperator(
         task_id="bronze",
-        trigger_rule="all_done",
-        application="/opt/spark/jobs/bronze_layer/bronze.py",
+        trigger_rule="all_success",
+        application="/opt/spark/jobs/open_meteo_weather/bronze_layer/bronze.py",
         conn_id="spark_default",
         packages="org.apache.spark:spark-hadoop-cloud_2.13:4.2.0",
         name="weather-bronze",
@@ -68,7 +68,7 @@ with DAG(
 
     silver = SparkSubmitOperator(
         task_id="silver",
-        application="/opt/spark/jobs/silver_layer/silver.py",
+        application="/opt/spark/jobs/open_meteo_weather/silver_layer/silver.py",
         conn_id="spark_default",
         packages="org.apache.spark:spark-hadoop-cloud_2.13:4.2.0",
         name="weather-silver",
@@ -95,7 +95,7 @@ with DAG(
 
     gold = SparkSubmitOperator(
         task_id="gold",
-        application="/opt/spark/jobs/gold_layer/gold.py",
+        application="/opt/spark/jobs/open_meteo_weather/gold_layer/gold.py",
         conn_id="spark_default",
         packages="org.apache.spark:spark-hadoop-cloud_2.13:4.2.0",
         name="weather-gold",
