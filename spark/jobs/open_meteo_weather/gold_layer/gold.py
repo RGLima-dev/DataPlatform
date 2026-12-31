@@ -1,10 +1,10 @@
 from pyspark.sql import SparkSession
 import time
+import os
 from pyspark.sql.functions import (
     avg,
     max,
     min,
-    sum,
     to_date,
     round
 )
@@ -14,9 +14,10 @@ spark = (
     .appName("weather-gold")
     .getOrCreate()
 )
+S3_BUCKET_NAME = os.environ["S3_BUCKET_NAME"]
 
-SILVER_PATH = "/opt/spark/data/silver/weather/*"
-GOLD_PATH = "/opt/spark/data/gold/weather" 
+SILVER_PATH = f"s3a://{S3_BUCKET_NAME}/silver/weather/"
+GOLD_PATH = f"s3a://{S3_BUCKET_NAME}/gold/weather/"
 
 
 silver_df = spark.read.parquet(SILVER_PATH)
